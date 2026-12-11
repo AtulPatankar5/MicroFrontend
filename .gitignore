@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Module Federation generated files
+**/__mf__temp/
+**/.__mf__temp/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# SQLite database files
+apps/api-server/prisma/*.db
+apps/api-server/prisma/*.db-journal
+apps/api-server/prisma/dev.db*
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

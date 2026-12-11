@@ -1,0 +1,58 @@
+{
+  "name": "microfrontend-poc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Microfrontend Architecture POC with Vite Module Federation, React, TypeScript, Material UI, Express, and Prisma SQLite",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n \"API,LOGIN,USERS,HOST\" -c \"yellow,cyan,magenta,green\" \"npm run dev:api\" \"npm run dev:login\" \"npm run dev:users\" \"npm run dev:host\"",
+    "dev:host": "npm run dev --workspace=@mf-poc/host",
+    "dev:login": "npm run dev --workspace=@mf-poc/login",
+    "dev:users": "npm run dev --workspace=@mf-poc/user-management",
+    "dev:api": "npm run dev --workspace=@mf-poc/api-server",
+    "build": "npm run build:packages && npm run build:api && npm run build:login && npm run build:users && npm run build:host",
+    "build:packages": "npm run build --workspace=@mf-poc/shared-types && npm run build --workspace=@mf-poc/shared-utils && npm run build --workspace=@mf-poc/event-bus",
+    "build:host": "npm run build --workspace=@mf-poc/host",
+    "build:login": "npm run build --workspace=@mf-poc/login",
+    "build:users": "npm run build --workspace=@mf-poc/user-management",
+    "build:api": "npm run build --workspace=@mf-poc/api-server",
+    "preview": "concurrently -n \"API,LOGIN,USERS,HOST\" -c \"yellow,cyan,magenta,green\" \"npm run start --workspace=@mf-poc/api-server\" \"npm run preview --workspace=@mf-poc/login\" \"npm run preview --workspace=@mf-poc/user-management\" \"npm run preview --workspace=@mf-poc/host\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,js,jsx,json,css,md}\" \"packages/**/*.{ts,tsx,js,jsx,json,md}\" \"docs/**/*.md\" \"*.{json,md}\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,jsx,json,css,md}\" \"packages/**/*.{ts,tsx,js,jsx,json,md}\" \"docs/**/*.md\" \"*.{json,md}\"",
+    "test": "npm run test --workspaces --if-present",
+    "prisma:generate": "npm run prisma:generate --workspace=@mf-poc/api-server",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@mf-poc/api-server",
+    "prisma:seed": "npm run prisma:seed --workspace=@mf-poc/api-server",
+    "prisma:reset": "npm run prisma:reset --workspace=@mf-poc/api-server"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.15.3",
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^17.15.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "vite": "^7.3.8"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
