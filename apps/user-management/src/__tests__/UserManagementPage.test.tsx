@@ -1,11 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axios from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserManagementPage } from '../pages/UserManagementPage';
 import * as usersApi from '../services/usersApi';
 import type { DemoAuthUser, UserRecord } from '../types';
 
 vi.mock('../services/usersApi');
+vi.mock('axios');
 
 const demoUser: DemoAuthUser = {
   id: 'demo-1',
@@ -100,5 +102,39 @@ describe('UserManagementPage Remote', () => {
       expect(usersApi.deleteUser).toHaveBeenCalledWith(1, undefined);
       expect(onNotify).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
     });
+  });
+
+  it('calls pd-dev POST endpoint and logs response to console on button click', async () => {
+    const user = userEvent.setup();
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.mocked(axios.post).mockResolvedValue({
+      status: 200,
+      data: { ok: true, echoed: { account: '123', amount: 42 } },
+    });
+
+    render(<UserManagementPage currentUser={demoUser} />);
+    await screen.findByText('Rahul Sharma');
+
+    await user.click(screen.getByRole('button', { name: /call pd-dev post/i }));
+
+    await waitFor(() => {
+      expect(axios.post).toHaveBeenCalledWith(
+        'https://protean-kube-pd-dev.fortytwo42.in/producer/internal/v1/post',
+        { account: '123', amount: 42 },
+        expect.objectContaining({
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
+      expect(consoleSpy).toHaveBeenCalledWith(
+        '[POST https://protean-kube-pd-dev.fortytwo42.in/producer/internal/v1/post] Response:',
+        expect.objectContaining({
+          endpoint: 'POST https://protean-kube-pd-dev.fortytwo42.in/producer/internal/v1/post',
+          status: 200,
+          ok: true,
+        }),
+      );
+    });
+
+    consoleSpy.mockRestore();
   });
 });

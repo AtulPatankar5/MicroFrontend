@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import {
@@ -12,10 +13,12 @@ import {
   Stack,
   TextField,
 } from '@mui/material';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { callProducerApi } from '../services/producerApi';
 import type { LoginFormValues } from '../types';
+import { loadSDK } from '../sdk/loadSdk';
 
 const loginSchema = z.object({
   username: z.string().trim().min(1, 'Username is required'),
@@ -31,6 +34,18 @@ interface LoginFormProps {
 
 export function LoginForm({ onSubmit, isLoading, errorMessage, onClearError }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
+  const [isTestingPost, setIsTestingPost] = useState(false);
+
+  const handleTestPost = async () => {
+    setIsTestingPost(true);
+    try {
+      await callProducerApi('post', 'pd-dev');
+    } catch {
+      // Error already logged to console by callProducerApi
+    } finally {
+      setIsTestingPost(false);
+    }
+  };
 
   const {
     register,
@@ -43,6 +58,15 @@ export function LoginForm({ onSubmit, isLoading, errorMessage, onClearError }: L
       password: '',
     },
   });
+
+useEffect(() => {
+  loadSDK()
+    .then(() => {
+      // Initialize SDK here if required.
+      // Execute SDK calls only after initialization.
+    })
+    .catch(console.error);
+}, []);
 
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -105,6 +129,20 @@ export function LoginForm({ onSubmit, isLoading, errorMessage, onClearError }: L
           sx={{ py: 1.25, fontWeight: 600 }}
         >
           {isLoading ? 'Signing in...' : 'Sign In'}
+        </Button>
+
+        <Button
+          type="button"
+          variant="outlined"
+          color="secondary"
+          fullWidth
+          disabled={isLoading || isTestingPost}
+          onClick={() => void handleTestPost()}
+          startIcon={
+            isTestingPost ? <CircularProgress size={16} color="inherit" /> : <SendOutlinedIcon />
+          }
+        >
+          {isTestingPost ? 'Calling PD-Dev POST...' : 'Call PD-Dev POST'}
         </Button>
       </Stack>
     </Box>

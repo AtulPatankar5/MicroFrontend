@@ -2,7 +2,18 @@ import AddIcon from '@mui/icons-material/Add';
 import ClearIcon from '@mui/icons-material/Clear';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
-import { Button, IconButton, InputAdornment, Stack, TextField, Tooltip } from '@mui/material';
+import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
+import {
+  Button,
+  CircularProgress,
+  IconButton,
+  InputAdornment,
+  Stack,
+  TextField,
+  Tooltip,
+} from '@mui/material';
+import { useState } from 'react';
+import { callProducerApi } from '../services/producerApi';
 
 interface SearchToolbarProps {
   searchQuery: string;
@@ -19,6 +30,19 @@ export function SearchToolbar({
   onAddClick,
   isLoading,
 }: SearchToolbarProps) {
+  const [isTestingPost, setIsTestingPost] = useState(false);
+
+  const handleTestPost = async () => {
+    setIsTestingPost(true);
+    try {
+      await callProducerApi('post', 'pd-dev');
+    } catch {
+      // Error already logged to console by callProducerApi
+    } finally {
+      setIsTestingPost(false);
+    }
+  };
+
   return (
     <Stack
       direction={{ xs: 'column', sm: 'row' }}
@@ -73,6 +97,20 @@ export function SearchToolbar({
             </IconButton>
           </span>
         </Tooltip>
+
+        <Button
+          type="button"
+          variant="outlined"
+          color="secondary"
+          disabled={isTestingPost}
+          onClick={() => void handleTestPost()}
+          startIcon={
+            isTestingPost ? <CircularProgress size={16} color="inherit" /> : <SendOutlinedIcon />
+          }
+          sx={{ fontWeight: 600 }}
+        >
+          {isTestingPost ? 'Calling PD-Dev...' : 'Call PD-Dev POST'}
+        </Button>
 
         <Button
           variant="contained"
