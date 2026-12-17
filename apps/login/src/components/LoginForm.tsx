@@ -18,7 +18,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { callProducerApi } from '../services/producerApi';
 import type { LoginFormValues } from '../types';
-import { loadSDK } from '../sdk/loadSdk';
+import { loadSDK } from '../sdk/loadSDK';
 
 const loginSchema = z.object({
   username: z.string().trim().min(1, 'Username is required'),
